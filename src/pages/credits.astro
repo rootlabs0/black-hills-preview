@@ -1,0 +1,87 @@
+---
+/**
+ * Attribution for the photos, footage and graphics. CC BY and CC BY-SA photos
+ * need it, so it stays one click from every page (footer link).
+ */
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DemoDialog from '../components/DemoDialog.astro';
+import { tours } from '../data/tours';
+import photos from '../data/photos.json';
+import hero from '../data/hero-video.json';
+import pine from '../data/pine.json';
+
+const credits = tours.map((t) => photos[t.id as keyof typeof photos]);
+---
+
+<Base title="Credits · Black Hills Adventure Tours" description="Credits for the photos, footage and graphics on this site.">
+  <Header />
+  <main id="main" tabindex="-1" class="wrap credits">
+    <h1>Credits</h1>
+    <p class="lede">The photos and footage on this design demo stand in for the company’s own.</p>
+
+    <h2>Tour photos</h2>
+    <p>From Wikimedia Commons, cropped and resized. The people in them are visitors photographed by others, not this company’s guests or guides. Each shows the place on the tour, except the kayak and Christmas photos, which are illustrative and taken elsewhere.</p>
+    <ul>
+      {
+        credits.map((c) => (
+          <li>
+            <a href={c.source}>{c.place}</a>: {c.author}, {c.licenseUrl ? <a href={c.licenseUrl}>{c.license}</a> : c.license}
+          </li>
+        ))
+      }
+    </ul>
+
+    <h2>Footage</h2>
+    <ul>
+      <li><a href={hero.page}>“{hero.title}”</a> (top of the page): Mixkit, <a href={hero.licenseUrl}>{hero.license}</a></li>
+    </ul>
+
+    <h2>Graphics</h2>
+    <ul>
+      <li>Footer illustration (the Needles, Custer State Park): made for this demo by Root Labs with an image model</li>
+      <li>Gear illustrations (hung on the rope): made for this demo by Root Labs with an image model</li>
+      <li>Skylines and the background contour lines: real elevation data from USGS 3DEP, via <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a> (AWS Open Data)</li>
+      <li><a href={pine.source}>Pine silhouette</a>: {pine.author}, <a href={pine.licenseUrl}>{pine.license}</a></li>
+      <li>Icons: <a href="https://lucide.dev/">Lucide</a> (ISC)</li>
+      <li>Typeface: Plus Jakarta Sans (SIL Open Font License)</li>
+    </ul>
+  </main>
+  <Footer />
+  <DemoDialog />
+</Base>
+
+<style>
+  .credits {
+    padding: calc(var(--header-h) + var(--island-gap) + 48px) 0 72px;
+    max-width: 760px;
+  }
+  h1 {
+    font-size: var(--fs-h2);
+  }
+  .lede {
+    margin-top: 12px;
+    color: var(--text-soft);
+    font-size: var(--fs-lg);
+  }
+  h2 {
+    margin-top: 40px;
+    font-size: var(--fs-xl);
+  }
+  h2 + p {
+    margin-top: 8px;
+  }
+  ul {
+    margin-top: 8px;
+  }
+  li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--grey-200);
+    line-height: 1.5;
+  }
+  a {
+    color: var(--green-900);
+    font-weight: 600;
+  }
+</style>

@@ -1,0 +1,186 @@
+---
+/**
+ * "Summit down": the transition between pages. Contour lines of the high country around
+ * Black Elk Peak (public/contours-scan.svg, from real elevation data) grow in from the
+ * summit to the valleys over sand, then fade off the next page in the same order.
+ *
+ * A click on a link to another page of the site plays the "out" half, then navigates;
+ * the next page plays the "in" half. A one-line script in Base.astro's head covers that
+ * page in sand before it paints, so it never flashes. Nothing plays under reduced motion.
+ * Hash links on the same page are left alone.
+ */
+---
+
+<div class="pt" data-pt aria-hidden="true" hidden></div>
+
+<script>
+  import { at } from '../lib/url';
+
+  type Scan = { levels: string[][]; summit: [number, number] };
+  const NS = 'http://www.w3.org/2000/svg';
+  const VW = 2048, VH = 1280;
+  const SAND = '#f3ecdf', LINE = '#9dbfa5', LINE_W = 5;
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const host = document.querySelector<HTMLElement>('[data-pt]')!;
+
+  let scan: Promise<Scan> | null = null;
+  const load = () =>
+    // On arrival the head script (Base.astro) has already started this fetch.
+    (scan ??= ((window as unknown as { bhScan?: Promise<string> }).bhScan ?? fetch(at('/contours-scan.svg')).then((r) => r.text()))
+      .then((t) => {
+        const doc = new DOMParser().parseFromString(t, 'image/svg+xml');
+        const [sx, sy] = (doc.documentElement.getAttribute('data-summit') || '1434 537').split(' ').map(Number);
+        // One path per level in the file; highest first, split into its separate lines.
+        const levels = [...doc.querySelectorAll('path')]
+          .sort((a, b) => Number(b.getAttribute('data-v')) - Number(a.getAttribute('data-v')))
+          .map((p) => (p.getAttribute('d') || '').split(/(?=M)/).filter(Boolean));
+        return { levels, summit: [sx, sy] as [number, number] };
+      }));
+
+  const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, string | number> = {}) => {
+    const n = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    return n;
+  };
+  const wait = (anims: Animation[]) => Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => {});
+  const clear = () => {
+    host.hidden = true;
+    host.replaceChildren();
+  };
+
+  function stage() {
+    host.replaceChildren();
+    host.hidden = false;
+    const svg = el('svg', { viewBox: `0 0 ${VW} ${VH}`, preserveAspectRatio: 'xMidYMid slice' });
+    const back = el('rect', { x: -50, y: -50, width: VW + 100, height: VH + 100, fill: SAND });
+    svg.append(back);
+    host.append(svg);
+    return { svg, back };
+  }
+  // One group per level, so a whole level can grow in or out at once.
+  function groups(svg: SVGSVGElement, { levels, summit: [sx, sy] }: Scan) {
+    return levels.map((ds) => {
+      const g = el('g', { fill: 'none', stroke: LINE, 'stroke-width': LINE_W, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' });
+      g.style.transformBox = 'view-box';
+      g.style.transformOrigin = `${sx}px ${sy}px`;
+      const paths = ds.map((d) => {
+        const p = el('path', { d, pathLength: 1, 'stroke-dasharray': '1 1', 'vector-effect': 'non-scaling-stroke' });
+        g.append(p);
+        return p;
+      });
+      svg.append(g);
+      return { g, paths };
+    });
+  }
+
+  // Levels one after another, each growing out from the summit as it draws.
+  async function out() {
+    const data = await load();
+    const { svg, back } = stage();
+    const a = [back.animate({ opacity: [0, 1] }, { duration: 320, easing: 'ease-out', fill: 'both' })];
+    groups(svg, data).forEach(({ g, paths }, k) => {
+      const t = { duration: 420, delay: 100 + k * 68, easing: 'cubic-bezier(.3,0,.2,1)', fill: 'both' as const };
+      a.push(g.animate({ transform: ['scale(.86)', 'scale(1)'], opacity: [0, 1] }, t));
+      for (const p of paths) a.push(p.animate({ strokeDashoffset: [1, 0] }, t));
+    });
+    await wait(a);
+  }
+  // The levels fade away, summit first, easing outwards; then the sand lifts.
+  async function into() {
+    const { svg, back } = stage();
+    const data = await load();
+    const a = groups(svg, data).map(({ g, paths }, k) => {
+      for (const p of paths) p.style.strokeDashoffset = '0';
+      return g.animate({ transform: ['scale(1)', 'scale(1.06)'], opacity: [1, 0] }, { duration: 320, delay: k * 48, easing: 'ease-in', fill: 'both' });
+    });
+    a.push(back.animate({ opacity: [1, 0] }, { duration: 420, delay: 300, easing: 'ease-in-out', fill: 'both' }));
+    await wait(a);
+  }
+
+  let busy = false;
+  async function go(url: string) {
+    if (busy) return;
+    if (!reduce()) {
+      busy = true;
+      try {
+        await out();
+        sessionStorage.setItem('bh-pt-in', '1');
+      } catch {}
+    }
+    location.href = url;
+  }
+
+  async function arrive() {
+    const root = document.documentElement;
+    let arriving = false;
+    try {
+      arriving = !!sessionStorage.getItem('bh-pt-in');
+      sessionStorage.removeItem('bh-pt-in');
+    } catch {}
+    if (arriving && !reduce()) {
+      const run = into().catch(() => {});
+      // The overlay is up now: drop the plain cover from the head script.
+      requestAnimationFrame(() => root.removeAttribute('data-pt-in'));
+      await run;
+      clear();
+    } else root.removeAttribute('data-pt-in');
+  }
+
+  // Links to other pages of the site.
+  const inside = (url: URL) => url.origin === location.origin && url.pathname.startsWith(import.meta.env.BASE_URL);
+  document.addEventListener('click', (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (!a || a.target || a.hasAttribute('download')) return;
+    const url = new URL(a.href, location.href);
+    if (!inside(url)) return;
+    if (url.pathname === location.pathname && url.search === location.search) return; // same page (hash links)
+    e.preventDefault();
+    go(url.href);
+  });
+  // Fetch the drawing as soon as a link to another page is pointed at, so it starts at once.
+  document.addEventListener('pointerover', (e) => {
+    const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+    if (a && inside(new URL(a.href)) && a.pathname !== location.pathname) load().catch(() => (scan = null));
+  });
+  // Coming back through the back/forward cache: clear any overlay left from leaving.
+  addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      busy = false;
+      clear();
+    }
+  });
+
+  arrive();
+</script>
+
+<style is:global>
+  .pt {
+    position: fixed;
+    inset: 0;
+    z-index: 2147483001;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .pt[hidden] {
+    display: none;
+  }
+  .pt svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    will-change: opacity, translate;
+    /* a touch larger than the window, so the drawing's frame edges never show */
+    transform: scale(1.03);
+  }
+  /* Set by the head script in Base.astro while the next page waits for its "in" half. */
+  html[data-pt-in]::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    background: #f3ecdf;
+  }
+</style>

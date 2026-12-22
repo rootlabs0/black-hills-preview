@@ -1,0 +1,91 @@
+/* Font: Plus Jakarta Sans (OFL), Latin subset, self-hosted and preloaded. */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+/* Arial scaled to the same metrics, so the swap moves nothing. */
+@font-face {
+  font-family: 'Jakarta Fallback';
+  src: local('Arial'), local('Helvetica'), local('Liberation Sans');
+  size-adjust: 104.13%;
+  ascent-override: 99.69%;
+  descent-override: 21.32%;
+  line-gap-override: 0%;
+}
+
+:root {
+  /* Brand palette (from the live site) */
+  --green-900: #0e563c; /* headings, primary */
+  --green-700: #36764f; /* section backgrounds */
+  --green-500: #3ab134; /* accent buttons */
+  --indigo: #4e488b;
+  --navy: #3d4775;
+  --text: #414141;
+  --grey-200: #e8e6e6;
+
+  /* Supporting neutrals and tints */
+  --white: #ffffff;
+  --grey-50: #f7f6f4;
+  --grey-100: #f0efed;
+  --grey-300: #d6d3d1;
+  --text-soft: #5c5c5c;
+  --green-950: #0a3324; /* text on the bright green button */
+  --green-50: #eef6f0;
+  --green-100: #dcefe1;
+  --indigo-50: #efeef8;
+  --amber: #f5b301;
+  --sand-50: #fbf4e8;
+  --sand-100: #f5efe4; /* the footer */
+  --sand-300: #e6dac4; /* background contour lines (public/contours.svg bakes it in) */
+  --sand-500: #b9a684;
+
+  /* Type */
+  --font: 'Plus Jakarta Sans', 'Jakarta Fallback', Arial, sans-serif;
+  --fs-xs: 0.75rem;
+  --fs-sm: 0.875rem;
+  --fs-base: 1rem;
+  --fs-lg: 1.125rem;
+  --fs-xl: clamp(1.25rem, 1.15rem + 0.4vw, 1.5rem);
+  --fs-h2: clamp(1.875rem, 1.5rem + 1.6vw, 2.75rem);
+  --fs-h1: clamp(2.375rem, 1.7rem + 3vw, 4rem);
+
+  /* Space: 8 px grid */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 40px;
+  --s6: 48px;
+  --s8: 64px;
+  --s10: 80px;
+  --s12: 96px;
+  --gutter: clamp(16px, 4vw, 40px);
+  --content: 1200px;
+  --header-h: 64px;
+  /* the header floats this far from the top and sides of the window */
+  --island-gap: 10px;
+
+  /* Shape and depth */
+  --r-sm: 10px;
+  --r-md: 14px;
+  --r-lg: 20px;
+  --r-xl: 28px;
+  --shadow-sm: 0 1px 2px rgb(16 24 20 / 0.06), 0 1px 3px rgb(16 24 20 / 0.08);
+  --shadow-md: 0 4px 12px -2px rgb(16 24 20 / 0.08), 0 2px 4px -2px rgb(16 24 20 / 0.06);
+  --shadow-lg: 0 12px 32px -12px rgb(16 40 28 / 0.28);
+
+  /* Motion */
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --t-fast: 160ms;
+  --t-base: 260ms;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --header-h: 58px;
+    --island-gap: 8px;
+  }
+}

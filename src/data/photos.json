@@ -1,0 +1,56 @@
+{
+  "rushmore-hiking": {
+    "place": "A boy and his mother looking up at the faces, Mount Rushmore",
+    "pos": "50% 50%",
+    "fade": "27 28 29",
+    "author": "Sean O'Brien",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Liam_feels_the_rush.jpg"
+  },
+  "badlands-night-sky": {
+    "place": "Friends under the Milky Way (illustrative, not taken in the Badlands)",
+    "pos": "50% 50%",
+    "fade": "31 25 25",
+    "author": "Dualiti Photos from Brisbane, Australia",
+    "license": "CC BY 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Why_(26818683114).jpg"
+  },
+  "custer-jeep-hiking": {
+    "place": "Hikers resting at the pool below the Black Elk Peak lookout",
+    "pos": "60% 50%",
+    "fade": "31 29 26",
+    "author": "Runner1928",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Black_Elk_Peak_hike_30.jpg"
+  },
+  "pactola-kayak-sup": {
+    "place": "A guided group setting off in kayaks, Arcata, California (illustrative, not Pactola)",
+    "pos": "50% 50%",
+    "fade": "28 28 28",
+    "author": "U.S. Department of the Interior",
+    "license": "CC BY-SA 2.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Before_we_set_off..._(9354063172).jpg"
+  },
+  "northern-hills": {
+    "place": "Main Street, Deadwood",
+    "pos": "50% 50%",
+    "fade": "32 27 24",
+    "author": "Robbschultz69",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Deadwood_Historic_District_in_South_Dakota.jpg"
+  },
+  "christmas-lights": {
+    "place": "Visitors under the Christmas Festival of Lights, Natchitoches, Louisiana (illustrative, not taken on the tour)",
+    "pos": "50% 50%",
+    "fade": "27 31 25",
+    "author": "Wikilester 3",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Natchitoches_Christmas_Lights_of_2021_07.jpg"
+  }
+}

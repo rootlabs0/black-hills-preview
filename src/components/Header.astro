@@ -1,0 +1,271 @@
+---
+import { facts } from '../data/facts';
+import { at } from '../lib/url';
+import Icon from './Icon.astro';
+import SearchForm from './SearchForm.astro';
+const links = [
+  { href: at('/#tours'), label: 'Tours' },
+];
+---
+
+<header class="site-header">
+  <div class="wrap site-header__inner">
+    <a class="brand" href={at('/#top')} aria-label={`${facts.name}, back to top`}>
+      <img src={at('/logo.webp')} width="260" height="96" alt={facts.name} decoding="async" fetchpriority="high" />
+    </a>
+
+    <nav class="nav" aria-label="Main">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="site-header__search">
+      <SearchForm id="site-search-input" />
+    </div>
+
+    <div class="site-header__end">
+      <a class="phone" href={`tel:${facts.phone.tel}`}>
+        <Icon name="phone" />
+        <span>{facts.phone.display}</span>
+      </a>
+      <button class="icon-btn search-btn" type="button" popovertarget="search-panel" aria-label="Search tours">
+        <Icon name="search" class="icon icon--lg" />
+      </button>
+      <button class="btn btn--accent btn--sm header-book" type="button" data-book><span>Book<span class="header-book__more"> a tour</span></span></button>
+      <button class="icon-btn menu-btn" type="button" popovertarget="mobile-nav" aria-label="Menu">
+        <Icon name="menu" class="icon icon--lg" />
+      </button>
+    </div>
+  </div>
+
+  <div id="search-panel" class="search-panel" popover>
+    <SearchForm id="site-search-panel-input" variant="panel" />
+  </div>
+
+  <nav id="mobile-nav" class="mobile-nav" popover aria-label="Menu">
+    <ul>
+      {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      <li>
+        <a href={`tel:${facts.phone.tel}`}><Icon name="phone" /> {facts.phone.display}</a>
+      </li>
+    </ul>
+  </nav>
+</header>
+
+<script>
+  const menu = document.getElementById('mobile-nav');
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) menu.hidePopover();
+  });
+
+  // Search is a placeholder until there is a real index: it jumps to the first tour
+  // card whose text matches, otherwise to the tours list.
+  const panel = document.getElementById('search-panel');
+  panel?.addEventListener('toggle', (e) => {
+    if ((e as ToggleEvent).newState === 'open') panel.querySelector('input')?.focus();
+  });
+  for (const form of document.querySelectorAll<HTMLFormElement>('[data-search]')) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const q = (new FormData(form).get('q') ?? '').toString().trim().toLowerCase();
+      const cards = [...document.querySelectorAll<HTMLElement>('#tours li')];
+      const hit = (q && cards.find((c) => c.textContent?.toLowerCase().includes(q))) || document.getElementById('tours');
+      if (panel?.matches(':popover-open')) panel.hidePopover();
+      (document.activeElement as HTMLElement | null)?.blur();
+      hit?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+    });
+  }
+</script>
+
+<style>
+  /* An island: it floats clear of the window's top and sides, over the hero's
+     footage, and the page runs up underneath it (the negative bottom margin). */
+  .site-header {
+    position: sticky;
+    top: var(--island-gap);
+    z-index: 50;
+    height: var(--header-h);
+    margin: var(--island-gap) var(--island-gap) calc(-1 * (var(--header-h) + var(--island-gap)));
+    border: 1px solid rgb(14 86 60 / 0.08);
+    border-radius: 18px;
+    /* Solid, not frosted: a backdrop blur over the footage is costly to render on
+       slow phones (it tripled Lighthouse's blocking time). */
+    background: var(--white);
+    /* A tight shadow: a wide soft one costs as much to paint as the blur did. */
+    box-shadow: 0 2px 6px rgb(6 26 19 / 0.14);
+  }
+  /* Content lines up with the page's, though the island is inset. */
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    width: min(100% - 2 * max(12px, var(--gutter) - var(--island-gap)), var(--content));
+    height: 100%;
+    gap: var(--s3);
+  }
+  .brand {
+    flex: none;
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-right: auto;
+    border-radius: var(--r-sm);
+  }
+  .brand img {
+    width: auto;
+    height: 42px;
+  }
+  .nav {
+    flex: none;
+  }
+  .nav ul {
+    display: flex;
+    gap: 4px;
+  }
+  .nav a,
+  .mobile-nav a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 8px;
+    color: var(--text);
+    font-size: var(--fs-sm);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+  }
+  .nav a:hover,
+  .nav a:focus-visible {
+    background: var(--grey-100);
+    color: var(--green-900);
+  }
+  .site-header__search {
+    display: flex;
+    flex: 0 1 260px;
+    min-width: 160px;
+    margin-left: auto;
+  }
+  .site-header__search > :global(form) {
+    flex: 1;
+  }
+  .site-header__end {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--s1);
+  }
+  .phone {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 8px;
+    color: var(--green-900);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .phone:hover,
+  .phone:focus-visible {
+    background: var(--grey-100);
+  }
+  .icon-btn {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--green-900);
+    cursor: pointer;
+  }
+  .icon-btn:hover,
+  .icon-btn:focus-visible,
+  .site-header:has(.search-panel:popover-open) .search-btn {
+    background: var(--grey-100);
+  }
+  .menu-btn:hover,
+  .menu-btn:focus-visible {
+    background: var(--grey-100);
+  }
+  :global(.icon--lg) {
+    width: 24px;
+    height: 24px;
+  }
+
+  .mobile-nav {
+    inset: calc(var(--island-gap) + var(--header-h) + 8px) var(--island-gap) auto auto;
+    margin: 0;
+    width: min(280px, 100vw - 32px);
+    padding: 8px;
+    border: 1px solid var(--grey-200);
+    border-radius: var(--r-md);
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+  .mobile-nav a {
+    font-size: var(--fs-base);
+  }
+
+  /* Phones and tablets: the search field drops down under the island, full width. */
+  .search-panel {
+    inset: calc(var(--island-gap) + var(--header-h) + 8px) var(--island-gap) auto;
+    margin: 0;
+    width: auto;
+    padding: 10px;
+    border: 1px solid var(--grey-200);
+    border-radius: var(--r-md);
+    background: var(--white);
+    box-shadow: var(--shadow-lg);
+  }
+  .mobile-nav a:hover,
+  .mobile-nav a:focus-visible {
+    background: var(--grey-100);
+  }
+
+  @media (max-width: 999px) {
+    .nav,
+    .phone,
+    .site-header__search {
+      display: none;
+    }
+    .icon-btn {
+      display: grid;
+    }
+  }
+  @media (min-width: 1000px) {
+    .brand {
+      margin-right: 0;
+    }
+  }
+  /* Narrow phones: the header's buttons get smaller rather than overflow the island. */
+  @media (max-width: 379px) {
+    .site-header__inner {
+      gap: var(--s1);
+    }
+    .site-header__end {
+      gap: 2px;
+    }
+    .header-book__more {
+      display: none;
+    }
+    .site-header .brand img {
+      height: 30px;
+    }
+  }
+  @media (max-width: 767px) {
+    .site-header {
+      border-radius: 14px;
+    }
+    .brand img {
+      height: 34px;
+    }
+  }
+</style>

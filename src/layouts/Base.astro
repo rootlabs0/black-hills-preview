@@ -1,0 +1,75 @@
+---
+import PageTransition from '../components/PageTransition.astro';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { facts } from '../data/facts';
+import { at } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+}
+const { title, description } = Astro.props;
+const scan = at('/contours-scan.svg');
+const ogImage = Astro.site && new URL(at('/og.jpg'), Astro.site).href;
+
+// LocalBusiness built only from the facts table.
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'LocalBusiness',
+  name: facts.name,
+  description,
+  foundingDate: String(facts.founded),
+  founder: { '@type': 'Person', name: facts.founder },
+  telephone: facts.phone.tel,
+  email: facts.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: facts.address.street,
+    addressLocality: facts.address.city,
+    addressRegion: facts.address.region,
+    postalCode: facts.address.postalCode,
+    addressCountry: facts.address.country,
+  },
+  areaServed: 'Black Hills, South Dakota',
+  award: [...facts.awards],
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {/* A private preview for the client: keep it out of search, where it would compete with the live site. Remove at launch. */}
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content={facts.name} />
+    <meta property="og:locale" content="en_US" />
+    {ogImage && (
+      <Fragment>
+        <meta property="og:image" content={ogImage} />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+      </Fragment>
+    )}
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>document.documentElement.classList.add('js')</script>
+    <!-- Arriving through a page transition: cover the page in sand until its "in" half
+         starts (PageTransition.astro), so the page never flashes. -->
+    <script is:inline define:vars={{ scan }}>try{if(sessionStorage.getItem('bh-pt-in')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.setAttribute('data-pt-in','');window.bhScan=fetch(scan).then(function(r){return r.text()})}}catch(e){}</script>
+    <link rel="icon" type="image/png" href={at('/favicon.png')} />
+    <link rel="preload" href={at('/fonts/plus-jakarta-sans.woff2')} as="font" type="font/woff2" crossorigin />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <slot />
+    <PageTransition />
+  </body>
+</html>

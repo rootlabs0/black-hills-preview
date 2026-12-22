@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import DemoDialog from '../components/DemoDialog.astro';
+import { at } from '../lib/url';
+---
+
+<Base title="Page not found · Black Hills Adventure Tours" description="This page does not exist.">
+  <Header />
+  <main id="main" tabindex="-1" class="wrap lost">
+    <h1>This trail doesn’t go anywhere</h1>
+    <p>The page you’re after isn’t here. The six tours are.</p>
+    <a class="btn btn--primary" href={at('/#tours')}>See the tours</a>
+  </main>
+  <Footer />
+  <DemoDialog />
+</Base>
+
+<style>
+  .lost {
+    display: grid;
+    justify-items: start;
+    gap: 20px;
+    padding: calc(var(--header-h) + var(--island-gap) + 72px) 0 112px;
+  }
+</style>

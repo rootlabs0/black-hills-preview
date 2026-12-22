@@ -1,0 +1,268 @@
+---
+import { facts } from '../data/facts';
+import { at } from '../lib/url';
+import { tours } from '../data/tours';
+import Icon from './Icon.astro';
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <!--
+    The clip: a paddleboarder on a pine-forest lake (Mixkit stock footage, a stand-in for
+    the company's own). The poster frame is the LCP image.
+  -->
+  <div class="hero__media" aria-hidden="true">
+    <img
+      class="hero__poster"
+      src={at('/hero/poster-1280.webp')}
+      srcset={`${at('/hero/poster-720.webp')} 720w, ${at('/hero/poster-1280.webp')} 1280w`}
+      sizes="(max-width: 767px) 92vw, 100vw"
+      width="1280"
+      height="720"
+      alt=""
+      fetchpriority="high"
+      decoding="async"
+    />
+    <video class="hero__video" tabindex="-1" muted loop playsinline preload="none" disablepictureinpicture data-small={at('/hero/hero-640.mp4')} data-large={at('/hero/hero-1280.mp4')} data-hero-video></video>
+  </div>
+
+  <div class="wrap hero__inner">
+    <p class="rating">
+      <span class="stars" aria-hidden="true">
+        {Array.from({ length: 5 }, () => <Icon name="star" class="icon star" />)}
+      </span>
+      <strong>{facts.google.rating} on Google</strong>
+      <span>· {facts.google.reviews} reviews</span>
+    </p>
+
+    <h1 id="hero-title">Guided tours of the Black Hills and Badlands</h1>
+    <p class="lede">
+      Hiking, kayaking, jeep safaris and sightseeing with certified guides. We pick you up from your hotel or campground in Rapid City.
+    </p>
+
+    <form class="book-bar" data-book-form>
+      <label class="field">
+        <span class="field__label">Tour</span>
+        <select name="tour" class="field__control">
+          <option value="">Any tour</option>
+          {tours.map((t) => <option value={t.id}>{t.name}</option>)}
+        </select>
+      </label>
+      <label class="field field--date">
+        <span class="field__label">Date</span>
+        <input type="date" name="date" class="field__control" />
+      </label>
+      <button class="btn btn--accent book-bar__go" type="submit">
+        Check availability
+        <Icon name="arrow-right" class="icon arrow" />
+      </button>
+    </form>
+  </div>
+
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: min(86vh, 820px);
+    /* the island header floats over the top of the footage */
+    padding: calc(var(--header-h) + var(--island-gap) + clamp(40px, 6vw, 96px)) 0 clamp(64px, 7vw, 104px);
+    overflow: hidden;
+    /* The darkest the scrim gets: what the text is measured against. */
+    background: #082219;
+    color: var(--white);
+  }
+
+  .hero__media {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .hero__poster,
+  .hero__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 62% 50%;
+  }
+  .hero__video {
+    opacity: 0;
+    transition: opacity 600ms ease;
+  }
+  .hero__video.is-on {
+    opacity: 1;
+  }
+  /* Scrim: dark behind the copy on the left, clear over the paddler on the right. */
+  .hero__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(90deg, rgb(6 26 19 / 0.86) 0%, rgb(6 26 19 / 0.7) 38%, rgb(6 26 19 / 0.2) 68%, rgb(6 26 19 / 0) 85%),
+      linear-gradient(0deg, rgb(6 26 19 / 0.45) 0%, rgb(6 26 19 / 0) 30%);
+  }
+
+  .hero__inner > * {
+    max-width: 620px;
+  }
+
+  .rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    color: rgb(255 255 255 / 0.88);
+    font-size: var(--fs-sm);
+  }
+  .rating strong {
+    margin-left: 4px;
+    color: var(--white);
+  }
+  .stars {
+    display: flex;
+    gap: 1px;
+  }
+  .stars :global(.star) {
+    width: 16px;
+    height: 16px;
+  }
+  /* Lucide sets fill=none on each shape; colour every shape. */
+  .stars :global(.star *) {
+    fill: var(--amber);
+    stroke: var(--amber);
+  }
+
+  h1 {
+    margin-top: 16px;
+    color: var(--white);
+    font-size: var(--fs-h1);
+    max-width: 14ch;
+  }
+  .lede {
+    margin-top: 18px;
+    color: rgb(255 255 255 / 0.9);
+    font-size: var(--fs-lg);
+    max-width: 50ch;
+  }
+
+  /* Booking bar: the main conversion point, a white panel on the footage. */
+  .book-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(150px, 1fr) auto;
+    align-items: stretch;
+    gap: 6px;
+    margin-top: 32px;
+    padding: 6px;
+    border-radius: 14px;
+    background: var(--white);
+    color: var(--text);
+  }
+  /* The control itself fills the field (56px tall), with the label laid over its top. */
+  .field {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .field:hover {
+    background: var(--grey-50);
+  }
+  .field + .field {
+    border-left: 1px solid var(--grey-200);
+    border-radius: 0 10px 10px 0;
+  }
+  .field__label {
+    position: absolute;
+    top: 8px;
+    left: 14px;
+    pointer-events: none;
+    color: var(--text-soft);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+  }
+  .field__control {
+    width: 100%;
+    min-height: 56px;
+    padding: 22px 14px 6px;
+    border: 0;
+    background: transparent;
+    color: var(--green-900);
+    font-size: var(--fs-sm);
+    font-weight: 700;
+    text-overflow: ellipsis;
+    cursor: pointer;
+  }
+  .field__control:focus {
+    outline: none;
+  }
+  .field:focus-within {
+    outline: 3px solid var(--indigo);
+    outline-offset: 0;
+  }
+  .book-bar__go {
+    min-height: 56px;
+    border-radius: 10px;
+  }
+
+
+  /* Phones: the footage is a band at the top, the copy sits below it on the
+     scrim's dark green, so the text never covers the paddler. */
+  @media (max-width: 767px) {
+    .hero {
+      display: block;
+      min-height: 0;
+      padding: calc(56vw + 8px + var(--header-h) + var(--island-gap)) 0 72px;
+    }
+    .hero__media {
+      bottom: auto;
+      height: calc(56vw + 120px + var(--header-h) + var(--island-gap));
+    }
+    .hero__poster,
+    .hero__video {
+      object-position: 55% 30%;
+    }
+    .hero__media::after {
+      background: linear-gradient(180deg, rgb(8 34 25 / 0) 0%, rgb(8 34 25 / 0) 45%, rgb(8 34 25 / 0.85) 75%, #082219 100%);
+    }
+    .hero__inner > * {
+      max-width: none;
+    }
+    h1 {
+      max-width: 16ch;
+    }
+  }
+  @media (max-width: 639px) {
+    .book-bar {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .book-bar__go {
+      grid-column: 1 / -1;
+    }
+  }
+</style>
+
+<script>
+  // The clip starts after the page has loaded, plays only while on screen, and never
+  // loads for reduced motion or Save-Data (the poster frame stays instead).
+  const video = document.querySelector<HTMLVideoElement>('[data-hero-video]');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  if (video && !still && !saveData) {
+    const start = () => {
+      video.src = innerWidth < 768 ? video.dataset.small! : video.dataset.large!;
+      video.addEventListener('playing', () => video.classList.add('is-on'), { once: true });
+      new IntersectionObserver(([e]) => (e.isIntersecting ? video.play().catch(() => {}) : video.pause())).observe(video);
+    };
+    const later = () => setTimeout(start, 400);
+    if (document.readyState === 'complete') later();
+    else addEventListener('load', later, { once: true });
+  }
+</script>

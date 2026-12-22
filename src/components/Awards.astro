@@ -1,0 +1,74 @@
+---
+import Icon from './Icon.astro';
+import ContourLines from './ContourLines.astro';
+const awards = [
+  { icon: 'trophy', title: 'Small Business of the Year', by: 'Elevate Rapid City, 2025' },
+  { icon: 'medal', title: 'Best of the Black Hills', by: 'Transportation, 2024' },
+  { icon: 'award', title: 'Certificate of Excellence', by: 'Tripadvisor, 2022 and 2024' },
+] as const;
+---
+
+<section class="awards" aria-label="Awards">
+  <ContourLines class="awards__lines" />
+  <ul class="wrap awards__list">
+    {
+      awards.map((a) => (
+        <li>
+          <Icon name={a.icon} />
+          <span>
+            <strong>{a.title}</strong>
+            {a.by}
+          </span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .awards {
+    position: relative;
+    isolation: isolate;
+    padding: 24px 0;
+  }
+  /* The lines run behind the three awards and thin out towards the section below. */
+  .awards :global(.awards__lines) {
+    z-index: -1;
+    -webkit-mask-image: linear-gradient(180deg, #000 60%, transparent);
+    mask-image: linear-gradient(180deg, #000 60%, transparent);
+  }
+  .awards__list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px 32px;
+  }
+  .awards li {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    color: var(--text-soft);
+    font-size: var(--fs-sm);
+    line-height: 1.35;
+  }
+  .awards li :global(.icon) {
+    width: 26px;
+    height: 26px;
+    flex: none;
+    color: var(--green-700);
+    stroke-width: 1.6;
+  }
+  .awards strong {
+    display: block;
+    color: var(--green-900);
+    font-size: var(--fs-base);
+  }
+  @media (max-width: 767px) {
+    .awards__list {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .awards li {
+      justify-content: flex-start;
+    }
+  }
+</style>

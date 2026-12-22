@@ -1,0 +1,48 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Awards from '../components/Awards.astro';
+import Tours from '../components/Tours.astro';
+import GearLine from '../components/GearLine.astro';
+import CtaBand from '../components/CtaBand.astro';
+import Footer from '../components/Footer.astro';
+import StickyBook from '../components/StickyBook.astro';
+import DemoDialog from '../components/DemoDialog.astro';
+import PineSprite from '../components/PineSprite.astro';
+import { facts } from '../data/facts';
+
+const title = `${facts.name} · Guided tours from Rapid City, SD`;
+const description =
+  'Guided hiking, kayaking, jeep and sightseeing tours across the Black Hills and Badlands, with hotel pick-up in Rapid City, water, snacks, gear and park fees included.';
+---
+
+<Base title={title} description={description}>
+  <PineSprite />
+  <Header />
+  <main id="main" tabindex="-1">
+    <div id="top"></div>
+    <Hero />
+    <Awards />
+    <Tours />
+    <GearLine />
+    <CtaBand />
+  </main>
+  <Footer />
+  <StickyBook />
+  <DemoDialog />
+</Base>
+
+<script>
+  import { initTours } from '../scripts/tours';
+  initTours();
+</script>
+
+<style>
+  main {
+    overflow-x: clip;
+  }
+  main:focus {
+    outline: none;
+  }
+</style>

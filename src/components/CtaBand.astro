@@ -1,0 +1,166 @@
+---
+import { facts } from '../data/facts';
+import Icon from './Icon.astro';
+import { ridgeArea, ridgeAt } from '../lib/ridges';
+import { pineUse } from '../lib/icons';
+
+// The card's top edge is the real Black Hills skyline: the central high
+// country behind, the southern range in front. A few pines stand on the
+// ridges, the far ones silhouetted against the open sky.
+const W = 1000, H = 170, SKY = 44;
+const farO = { w: W, h: H, top: 8, low: 118, smooth: 3 };
+const nearO = { w: W, h: H, top: 62, low: 150, smooth: 3 };
+const far = ridgeArea('hillsFar', farO);
+const near = ridgeArea('hillsNear', nearO);
+// [x, height, flip?, width]: heights in skyline units. Each foot is sunk 2 units
+// into the slope. Kept within x 180-820, the part phones still show.
+type Tree = [number, number, boolean?, number?];
+const stand = (ridge: 'hillsFar' | 'hillsNear', o: typeof farO, trees: Tree[]) =>
+  trees.map(([x, h, flip = false, w = 0.8]) => pineUse(x, ridgeAt(ridge, o, x) + 2, h, { flip, w })).join('');
+const farPines = stand('hillsFar', farO, [[662, 30], [676, 42, true], [690, 36, false, 0.7], [703, 26, true], [772, 28, true]]);
+const nearPines = stand('hillsNear', nearO, [[246, 40, true], [262, 30, false, 0.75], [276, 22]]);
+const steps = [
+  { title: 'Pick a tour', text: 'Hiking, kayaking, jeep or sightseeing.' },
+  { title: 'Check availability', text: 'Book online, or call us.' },
+  { title: 'We pick you up', text: 'From your hotel or campground in the Rapid City area.' },
+];
+---
+
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap cta__card">
+  <svg class="cta__sky" viewBox={`0 -${SKY} ${W} ${H + SKY}`} preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+    <path class="cta__far" d={far}></path>
+    <g class="cta__far" set:html={farPines} />
+    <path class="cta__near" d={near}></path>
+    <g class="cta__near" set:html={nearPines} />
+  </svg>
+  <div class="cta__box">
+    <div class="cta__copy">
+      <h2 id="cta-title">Ready for the Black Hills?</h2>
+      <ol class="steps">
+        {
+          steps.map((s, i) => (
+            <li>
+              <span class="steps__n" aria-hidden="true">{i + 1}</span>
+              <span>
+                <strong>{s.title}</strong>
+                {s.text}
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <div class="cta__actions">
+      <button class="btn btn--accent" type="button" data-book>
+        Check availability
+        <Icon name="arrow-right" class="icon arrow" />
+      </button>
+      <a class="btn btn--ghost-light" href={`tel:${facts.phone.tel}`}>
+        <Icon name="phone" />
+        {facts.phone.display}
+      </a>
+    </div>
+  </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    /* Skipped until it nears the screen (see .included); phone-layout height. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 660px;
+    padding: clamp(16px, 3vw, 40px) 0 clamp(48px, 6vw, 80px);
+  }
+  .cta__card {
+    position: relative;
+    isolation: isolate;
+  }
+  /* Mountain mask: the skyline sits on the card; above it is open sky (the page). */
+  .cta__sky {
+    position: relative;
+    display: block;
+    width: 100%;
+    /* 44 units of open sky above the ridge leave room for the pines */
+    aspect-ratio: 1000 / 214;
+    min-height: 132px;
+    margin-bottom: -2px;
+  }
+  .cta__far {
+    fill: var(--green-700);
+    color: var(--green-700);
+  }
+  .cta__near {
+    fill: var(--green-900);
+    color: var(--green-900);
+  }
+  .cta__box {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) auto;
+    align-items: center;
+    gap: 32px 48px;
+    padding: clamp(8px, 1.5vw, 16px) clamp(24px, 5vw, 56px) clamp(32px, 5vw, 56px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 0 0 var(--r-lg) var(--r-lg);
+    background: var(--green-900);
+    color: var(--white);
+  }
+  h2 {
+    color: var(--white);
+    font-size: var(--fs-h2);
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px 28px;
+    margin-top: 28px;
+  }
+  .steps li {
+    display: flex;
+    gap: 12px;
+    font-size: var(--fs-sm);
+    line-height: 1.45;
+  }
+  .steps strong {
+    display: block;
+    color: var(--white);
+    font-size: var(--fs-base);
+  }
+  .steps__n {
+    flex: none;
+    min-width: 1ch;
+    color: #8fdc8a;
+    font-size: var(--fs-lg);
+    font-weight: 800;
+    line-height: 1.2;
+  }
+  .cta__actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .btn--ghost-light {
+    border-color: rgb(255 255 255 / 0.5);
+    color: var(--white);
+  }
+  .btn--ghost-light:hover,
+  .btn--ghost-light:focus-visible {
+    background: rgb(255 255 255 / 0.1);
+  }
+
+  @media (max-width: 899px) {
+    .cta__box {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .cta__actions {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
+</style>
+

@@ -1,0 +1,110 @@
+---
+/**
+ * The site search field. A placeholder for the demo: there is no search index yet, so
+ * submitting it jumps to the first tour card whose text matches, or to the tours list
+ * (see the script in Header.astro). Used twice: inline in the desktop header, and in
+ * the drop-down search panel on phones and tablets.
+ */
+import Icon from './Icon.astro';
+import { at } from '../lib/url';
+interface Props {
+  id: string;
+  variant?: 'inline' | 'panel';
+}
+const { id, variant = 'inline' } = Astro.props;
+---
+
+<form class:list={['search', `search--${variant}`]} role="search" action={at('/#tours')} data-search>
+  <label class="sr-only" for={id}>Search tours</label>
+  <span class="search__icon"><Icon name="search" /></span>
+  <input
+    class="search__input"
+    id={id}
+    name="q"
+    type="search"
+    placeholder="Search tours"
+    autocomplete="off"
+    enterkeyhint="search"
+    spellcheck="false"
+  />
+  {
+    variant === 'panel' && (
+      <button class="search__go btn btn--accent btn--sm" type="submit">
+        Search
+      </button>
+    )
+  }
+</form>
+
+<style>
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .search__icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    display: grid;
+    color: var(--text-soft);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  .search__icon :global(svg) {
+    width: 18px;
+    height: 18px;
+  }
+  .search__input {
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    padding: 0 14px 0 40px;
+    border: 1px solid var(--grey-200);
+    border-radius: 10px;
+    background: var(--grey-50);
+    color: var(--text);
+    font: inherit;
+    font-size: var(--fs-sm);
+    font-weight: 500;
+    appearance: none;
+    transition: border-color var(--t-fast) var(--ease), background-color var(--t-fast) var(--ease);
+  }
+  .search__input::placeholder {
+    /* #5c5c5c on #f7f6f4: 6.1:1. */
+    color: var(--text-soft);
+    opacity: 1;
+  }
+  .search__input::-webkit-search-decoration,
+  .search__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .search__input:hover {
+    border-color: var(--grey-300);
+  }
+  .search__input:focus {
+    border-color: var(--green-900);
+    background: var(--white);
+  }
+  .search__input:focus-visible {
+    outline-offset: 2px;
+  }
+  .search:focus-within .search__icon {
+    color: var(--green-900);
+  }
+
+  .search--inline {
+    flex: 0 1 260px;
+  }
+
+  .search--panel .search__input {
+    height: 48px;
+    font-size: var(--fs-base);
+  }
+  .search--panel .search__go {
+    flex: none;
+    min-height: 48px;
+  }
+</style>

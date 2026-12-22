@@ -1,0 +1,173 @@
+---
+import { facts } from '../data/facts';
+import { tours } from '../data/tours';
+import Icon from './Icon.astro';
+const names = Object.fromEntries(tours.map((t) => [t.id, t.name]));
+---
+
+<dialog class="book" id="book-dialog" aria-labelledby="book-title" aria-describedby="book-text" data-names={JSON.stringify(names)}>
+  <form method="dialog" class="book__inner">
+    <div class="book__top">
+      <p class="book__eyebrow">Demo booking</p>
+      <button class="book__x" value="close" aria-label="Close"><Icon name="x" /></button>
+    </div>
+    <h2 class="book__title" id="book-title">Check availability</h2>
+    <dl class="book__summary">
+      <div><dt>Tour</dt><dd data-book-tour>Any tour</dd></div>
+      <div data-book-date-row hidden><dt>Date</dt><dd data-book-date></dd></div>
+    </dl>
+    <p class="book__text" id="book-text" data-book-text>In the real build this opens the FareHarbor booking for this tour.</p>
+    <p class="book__call">
+      Prefer to talk? Call <a href={`tel:${facts.phone.tel}`}>{facts.phone.display}</a>
+    </p>
+    <button class="btn btn--primary" value="close" autofocus>Close</button>
+  </form>
+</dialog>
+
+<script>
+  const dialog = document.getElementById('book-dialog') as HTMLDialogElement | null;
+  const names: Record<string, string> = JSON.parse(dialog?.dataset.names ?? '{}');
+  const tourEl = dialog?.querySelector<HTMLElement>('[data-book-tour]');
+  const dateRow = dialog?.querySelector<HTMLElement>('[data-book-date-row]');
+  const dateEl = dialog?.querySelector<HTMLElement>('[data-book-date]');
+  const textEl = dialog?.querySelector<HTMLElement>('[data-book-text]');
+  let opener: HTMLElement | null = null;
+
+  function open(tourId: string | undefined, date: string | undefined, from: HTMLElement | null) {
+    if (!dialog || !tourEl || !textEl || !dateRow || !dateEl) return;
+    tourEl.textContent = (tourId && names[tourId]) || 'Any tour';
+    dateRow.hidden = !date;
+    if (date) {
+      dateEl.textContent = new Date(`${date}T12:00:00`).toLocaleDateString('en-US', { weekday: 'short', month: 'long', day: 'numeric', year: 'numeric' });
+    }
+    textEl.textContent = tourId
+      ? 'In the real build this opens the FareHarbor booking for this tour.'
+      : 'In the real build this opens the FareHarbor booking calendar, with live availability for every tour.';
+    opener = from;
+    dialog.showModal();
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = (e.target as HTMLElement).closest<HTMLElement>('[data-book]');
+    if (trigger) open(trigger.dataset.tour, undefined, trigger);
+  });
+
+  // The hero booking bar.
+  document.querySelector<HTMLFormElement>('[data-book-form]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const form = e.currentTarget as HTMLFormElement;
+    const data = new FormData(form);
+    open((data.get('tour') as string) || undefined, (data.get('date') as string) || undefined, form.querySelector('button'));
+  });
+
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  dialog?.addEventListener('close', () => {
+    opener?.focus();
+    opener = null;
+  });
+</script>
+
+<style>
+  .book {
+    width: min(440px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-xl);
+    background: var(--white);
+    color: var(--text);
+    box-shadow: var(--shadow-lg);
+  }
+  .book::backdrop {
+    background: rgb(10 30 22 / 0.5);
+  }
+  .book__inner {
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+  }
+  .book__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .book__x {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin: -8px -8px 0 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--text-soft);
+    cursor: pointer;
+  }
+  .book__x:hover,
+  .book__x:focus-visible {
+    background: var(--grey-100);
+  }
+  .book__eyebrow {
+    color: var(--green-700);
+    font-size: var(--fs-xs);
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .book__title {
+    font-size: 1.5rem;
+  }
+  .book__summary {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border-radius: var(--r-md);
+    background: var(--grey-50);
+    border: 1px solid var(--grey-200);
+  }
+  .book__summary div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: var(--fs-sm);
+  }
+  .book__summary dt {
+    color: var(--text-soft);
+  }
+  .book__summary dd {
+    color: var(--green-900);
+    font-weight: 700;
+    text-align: right;
+  }
+  .book__summary div[hidden] {
+    display: none;
+  }
+  .book__call {
+    font-size: var(--fs-sm);
+    color: var(--text-soft);
+  }
+  .book__call a {
+    color: var(--green-900);
+    font-weight: 700;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .book[open] {
+      animation: book-in 240ms var(--ease);
+    }
+    .book[open]::backdrop {
+      animation: fade 240ms var(--ease);
+    }
+  }
+  @keyframes book-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+</style>

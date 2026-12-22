@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.astro/
+# Working notes, not part of the site (the repository is public)
+ideas/

@@ -1,0 +1,261 @@
+---
+import { Picture } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { facts } from '../data/facts';
+import { at } from '../lib/url';
+import { tours } from '../data/tours';
+import Icon from './Icon.astro';
+const a = facts.address;
+
+// The illustration along the footer's foot: the Needles and Cathedral Spires in Custer
+// State Park (src/assets/footer/needles.png, made by Root Labs with an image model). Any
+// one image in that folder is used (png, jpg or webp, 21:9); the build makes AVIF and
+// WebP copies at the widths below, up to the original's. With no image there, the
+// footer simply ends in its dark strip.
+const found = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/footer/*.{png,jpg,jpeg,webp,avif}', { eager: true }),
+);
+const scene = found[0]?.default;
+const widths = scene ? [...[640, 1024, 1600, 2400].filter((w) => w < scene.width), scene.width] : [];
+---
+
+<footer class:list={['footer', { 'footer--scene': scene }]}>
+  <div class="wrap footer__main">
+    <div class="footer__brand">
+      <a class="footer__logo" href={at('/#top')} aria-label={`${facts.name}, back to top`}>
+        <img src={at('/logo.webp')} width="260" height="96" alt="" loading="lazy" decoding="async" />
+      </a>
+      <p class="footer__line">Guided tours of the Black Hills and Badlands since {facts.founded}.</p>
+      <p class="footer__rating">
+        <span class="stars" aria-hidden="true">
+          {Array.from({ length: 5 }, () => <Icon name="star" class="icon star" />)}
+        </span>
+        <strong>{facts.google.rating} on Google</strong>
+        <span>· {facts.google.reviews} reviews</span>
+      </p>
+    </div>
+
+    <nav class="footer__col" aria-labelledby="footer-tours">
+      <h2 class="footer__head" id="footer-tours">Tours</h2>
+      <ul>
+        {tours.map((t) => <li><a href={at(`/#${t.id}`)}>{t.name}</a></li>)}
+      </ul>
+    </nav>
+
+    <div class="footer__col">
+      <h2 class="footer__head">Contact</h2>
+      <ul class="footer__contact">
+        <li><Icon name="phone" /><a href={`tel:${facts.phone.tel}`}>{facts.phone.display}</a></li>
+        <li><Icon name="mail" /><a href={`mailto:${facts.email}`}>{facts.email}</a></li>
+        <li>
+          <Icon name="map-pin" />
+          <address>{a.street}<br />{a.city}, {a.region} {a.postalCode}</address>
+        </li>
+      </ul>
+      <h2 class="footer__head footer__head--gap">Pick-up</h2>
+      <p class="footer__note">From your hotel or campground in the Rapid City area.</p>
+    </div>
+  </div>
+
+  {
+    scene && (
+      <div class="footer__scene" aria-hidden="true">
+        <Picture
+          src={scene}
+          alt=""
+          formats={['avif', 'webp']}
+          fallbackFormat="webp"
+          widths={widths}
+          sizes="100vw"
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+    )
+  }
+
+  <div class="footer__bottom">
+    <div class="wrap footer__bottom-inner">
+      <p>© {new Date().getFullYear()} {facts.name}</p>
+      <a href={at('/credits/')}>Credits</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    /* Skipped until it nears the screen (see .included); phone-layout height. */
+    content-visibility: auto;
+    contain-intrinsic-size: auto 1100px;
+    /* Both colours are sampled from the illustration's edges: its sky's top row and its
+       forest's bottom row, so it meets the footer with no seam either way. */
+    --sky: #ede5d2;
+    --pine: #17281f;
+    background: var(--sky);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+    overflow: clip;
+    color: var(--text);
+    font-size: var(--fs-sm);
+  }
+
+  .footer__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px 56px;
+    padding: clamp(56px, 7vw, 96px) 0 clamp(48px, 5vw, 72px);
+  }
+  .footer__logo {
+    display: inline-flex;
+    border-radius: var(--r-sm);
+  }
+  .footer__logo img {
+    width: auto;
+    height: 44px;
+  }
+  .footer__line {
+    margin-top: 24px;
+    max-width: 18ch;
+    color: var(--green-900);
+    font-size: clamp(1.625rem, 1.25rem + 1.3vw, 2.375rem);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .footer__rating {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 16px;
+    color: var(--text-soft);
+  }
+  .footer__rating strong {
+    margin-left: 4px;
+    color: var(--text);
+  }
+  .stars {
+    display: flex;
+    gap: 1px;
+  }
+  .stars :global(.star) {
+    width: 15px;
+    height: 15px;
+  }
+  .stars :global(.star *) {
+    fill: var(--amber);
+    stroke: var(--amber);
+  }
+
+  .footer__head {
+    margin-bottom: 4px;
+    color: var(--green-900);
+    font-size: var(--fs-xs);
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .footer__head--gap {
+    margin-top: 24px;
+  }
+  .footer__col a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--text);
+    font-weight: 600;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .footer__col a:hover {
+    color: var(--green-900);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .footer__contact li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .footer__contact li:last-child {
+    align-items: flex-start;
+    padding-top: 10px;
+  }
+  .footer__contact :global(.icon) {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    color: var(--green-700);
+  }
+  address {
+    font-style: normal;
+    line-height: 1.5;
+  }
+  .footer__note {
+    max-width: 30ch;
+    padding-top: 6px;
+    line-height: 1.5;
+  }
+
+  /* The illustration: full width, its sky melting into the sand above it, its dark
+     foreground running on into the strip below. Narrower screens crop it to a taller
+     frame around the centre, where the landmark stands. */
+  .footer__scene {
+    aspect-ratio: 21 / 9;
+    max-height: 640px;
+    width: 100%;
+    margin-top: clamp(-120px, -8vw, -40px);
+    -webkit-mask-image: linear-gradient(180deg, transparent, #000 32%);
+    mask-image: linear-gradient(180deg, transparent, #000 32%);
+  }
+  .footer__scene :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .footer__bottom {
+    /* room for the phone's sticky booking bar, so it never covers the last line */
+    padding-bottom: var(--sticky-space, 0px);
+    background: var(--pine);
+    color: rgb(255 255 255 / 0.75);
+    font-size: var(--fs-xs);
+  }
+  .footer__bottom-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0 10px;
+  }
+  .footer__bottom a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  @media (max-width: 899px) {
+    .footer__main {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .footer__brand {
+      grid-column: 1 / -1;
+    }
+    .footer__scene {
+      aspect-ratio: 16 / 9;
+    }
+  }
+  @media (max-width: 559px) {
+    .footer__main {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .footer__scene {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>
