@@ -1,11 +1,10 @@
 /**
  * The six tours.
  *
- * The facts table in the brief gives no price, duration, group size, season or
- * difficulty for the first five tours, and no difficulty for Christmas Light
- * Tours. Every invented value is wrapped as { value, sample: true } so it can
- * never be mistaken for a fact. Values marked sample: false come from the
- * brief's facts table.
+ * Prices and lengths are the real ones, as given by Root Labs. Group sizes, seasons
+ * and difficulty of the first five tours, and the difficulty of Christmas Light Tours,
+ * are still invented: each is wrapped as { value, sample: true } so it can never be
+ * mistaken for a fact.
  */
 
 export type Sampled<T> = { value: T; sample: boolean };
@@ -14,6 +13,8 @@ const fact = <T>(value: T): Sampled<T> => ({ value, sample: false });
 
 export type TourType = 'Adventure' | 'Sightseeing' | 'Seasonal';
 export type Difficulty = 1 | 2 | 3;
+/** A set price per person, a "from" price, or null: price on request. */
+export type Price = { perPerson: number } | { from: number } | null;
 
 export interface Tour {
   id: string;
@@ -26,8 +27,7 @@ export interface Tour {
   group: Sampled<string>;
   season: Sampled<string>;
   difficulty: Sampled<Difficulty>;
-  /** "from $X". No unit: the site does not say per person or per tour. */
-  price: Sampled<number>;
+  price: Sampled<Price>;
 }
 
 export const difficultyLabel: Record<Difficulty, string> = { 1: 'Easy', 2: 'Moderate', 3: 'Challenging' };
@@ -38,55 +38,55 @@ export const tours: Tour[] = [
     name: 'Mount Rushmore Hiking',
     type: 'Adventure',
     line: 'A guided hike at Mount Rushmore.',
-    duration: sample('4 hrs'),
+    duration: fact('8 hrs'),
     group: sample('Up to 12'),
     season: sample('May–Oct'),
     difficulty: sample(2),
-    price: sample(139),
+    price: fact({ perPerson: 349 }),
   },
   {
     id: 'badlands-night-sky',
     name: 'Badlands Sunset and Night Sky',
     type: 'Adventure',
     line: 'The Badlands at sunset, then the night sky.',
-    duration: sample('6 hrs'),
+    duration: fact('8 hrs'),
     group: sample('Up to 12'),
     season: sample('May–Sep'),
     difficulty: sample(1),
-    price: sample(169),
+    price: fact({ perPerson: 349 }),
   },
   {
     id: 'custer-jeep-hiking',
     name: 'Custer State Park Jeep Safari and Hiking',
     type: 'Adventure',
     line: 'A jeep safari and a hike in Custer State Park.',
-    duration: sample('5 hrs'),
+    duration: fact('8 hrs'),
     group: sample('Up to 8'),
     season: sample('Apr–Oct'),
     difficulty: sample(2),
-    price: sample(189),
+    price: fact({ perPerson: 399 }),
   },
   {
     id: 'pactola-kayak-sup',
     name: 'Pactola Lake Kayaking and SUP',
     type: 'Adventure',
     line: 'Kayak or stand-up paddleboard on Pactola Lake.',
-    duration: sample('3 hrs'),
+    duration: fact('5.5 hrs'),
     group: sample('Up to 10'),
     season: sample('Jun–Sep'),
     difficulty: sample(1),
-    price: sample(119),
+    price: fact(null),
   },
   {
     id: 'northern-hills',
     name: 'Northern Hills: Spearfish Canyon and Deadwood',
     type: 'Sightseeing',
     line: 'Sightseeing in the Northern Hills, from Spearfish Canyon to Deadwood.',
-    duration: sample('7 hrs'),
+    duration: fact('8 hrs'),
     group: sample('Up to 12'),
     season: sample('Year-round'),
     difficulty: sample(1),
-    price: sample(159),
+    price: fact(null),
   },
   {
     id: 'christmas-lights',
@@ -97,7 +97,7 @@ export const tours: Tour[] = [
     group: fact('Up to 8 guests'),
     season: fact('December, nightly'),
     difficulty: sample(1),
-    price: fact(249),
+    price: fact({ from: 249 }),
   },
 ];
 

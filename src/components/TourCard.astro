@@ -12,6 +12,7 @@ const { tour } = Astro.props;
 const photo = photos[tour.id as keyof typeof photos];
 const id = tour.id;
 const level = tour.difficulty.value;
+const price = tour.price.value;
 const sizes = '(min-width: 1024px) 380px, (min-width: 640px) 46vw, 92vw';
 // photo.fade is the colour of the fade behind the text: the photo’s own lower half, darkened.
 const src = at(`/photos/${tour.id}-800.webp`);
@@ -40,14 +41,25 @@ const srcset = `${at(`/photos/${tour.id}-480.webp`)} 480w, ${src} 800w, ${at(`/p
 
     <div class="card__body">
       <p class="price">
-        <span class="price__from">From</span>
-        <span class="price__amount">${tour.price.value}</span>
+        {!price && <span class="price__request">Price on request</span>}
+        {price && 'from' in price && (
+          <Fragment>
+            <span class="price__from">From</span>
+            <span class="price__amount">${price.from}</span>
+          </Fragment>
+        )}
+        {price && 'perPerson' in price && (
+          <Fragment>
+            <span class="price__amount">${price.perPerson}</span>
+            <span class="price__unit">per person</span>
+          </Fragment>
+        )}
       </p>
       <h3 class="card__name" id={`${id}-name`}>{tour.name}</h3>
 
       <dl class="meta">
         <div>
-          <dt><Icon name="clock" /><span class="sr-only">{tour.duration.sample ? 'Length' : 'Hours'}</span></dt>
+          <dt><Icon name="clock" /><span class="sr-only">{tour.duration.value.endsWith('hrs') ? 'Length' : 'Hours'}</span></dt>
           <dd>{tour.duration.value}</dd>
         </div>
         <div>
@@ -165,6 +177,8 @@ const srcset = `${at(`/photos/${tour.id}-480.webp`)} 480w, ${src} 800w, ${at(`/p
     display: flex;
     align-items: baseline;
     gap: 6px;
+    /* the amount's height, so a card without one keeps the same rhythm */
+    min-height: 1.75rem;
     margin-bottom: 10px;
     line-height: 1;
   }
@@ -176,6 +190,16 @@ const srcset = `${at(`/photos/${tour.id}-480.webp`)} 480w, ${src} 800w, ${at(`/p
   }
   .price__amount {
     font-size: 1.75rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .price__unit {
+    font-size: var(--fs-sm);
+    font-weight: 600;
+  }
+  .price__request {
+    align-self: flex-end;
+    font-size: 1.375rem;
     font-weight: 800;
     letter-spacing: -0.02em;
   }

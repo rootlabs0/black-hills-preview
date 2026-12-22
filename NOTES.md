@@ -24,7 +24,8 @@ npm run preview   # serves dist/
 ## Preview only, change before a real launch
 
 - **Hidden from search:** every page has `noindex`, so it doesn't compete with the company's site. It is one line in `src/layouts/Base.astro`. Anyone with the link can open the page.
-- **Sample values:** prices, group sizes, seasons, difficulty and most tour lengths are placeholders, marked `sample()` in `src/data/tours.ts`. Confirmed facts are in `src/data/facts.ts`.
+- **Sample values:** group sizes and difficulty (and seasons, which are not shown) are placeholders, except the Christmas tour's group size and season. They are marked `sample()` in `src/data/tours.ts`. Prices and lengths are the real ones; two tours are "Price on request". Other facts are in `src/data/facts.ts`.
+- **Draft label:** in the footer's bottom strip (`.footer__draft` in `src/components/Footer.astro`). Remove at launch.
 - **Booking:** the buttons open a demo dialog. Nothing is sent and FareHarbor is not called.
 - **Search:** jumps to the first tour that matches; there is no search index.
 - **Photos and footage:** stand-ins from Wikimedia Commons and Mixkit, credited on `/credits/`. The people are not the company's guests.

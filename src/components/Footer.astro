@@ -77,6 +77,7 @@ const widths = scene ? [...[640, 1024, 1600, 2400].filter((w) => w < scene.width
   <div class="footer__bottom">
     <div class="wrap footer__bottom-inner">
       <p>© {new Date().getFullYear()} {facts.name}</p>
+      <p class="footer__draft"><span>Draft preview. Some content is sample content.</span></p>
       <a href={at('/credits/')}>Credits</a>
     </div>
   </div>
@@ -229,6 +230,15 @@ const widths = scene ? [...[640, 1024, 1600, 2400].filter((w) => w < scene.width
     gap: 16px;
     padding: 6px 0 10px;
   }
+  /* The draft label: the shape of the photo tags, outlined for the dark strip. */
+  .footer__draft span {
+    display: inline-block;
+    padding: 4px 10px;
+    border: 1px solid rgb(255 255 255 / 0.35);
+    border-radius: 6px;
+    color: var(--white);
+    font-weight: 700;
+  }
   .footer__bottom a {
     display: inline-flex;
     align-items: center;
@@ -248,6 +258,27 @@ const widths = scene ? [...[640, 1024, 1600, 2400].filter((w) => w < scene.width
     }
     .footer__scene {
       aspect-ratio: 16 / 9;
+    }
+  }
+  @media (min-width: 768px) {
+    .footer__bottom-inner {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .footer__bottom a {
+      justify-self: end;
+    }
+  }
+  @media (max-width: 767px) {
+    /* No room between the two: the label gets its own line above them. */
+    .footer__bottom-inner {
+      flex-wrap: wrap;
+      row-gap: 4px;
+      padding-top: 16px;
+    }
+    .footer__draft {
+      order: -1;
+      width: 100%;
     }
   }
   @media (max-width: 559px) {
