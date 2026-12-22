@@ -7,10 +7,12 @@
 type Piece = { el: HTMLElement; swing: HTMLElement; x: number; y: number; k: number; row: number; a: number; va: number; d: number; vd: number };
 
 // The rope, as strokes one over the other: colour, width and offset (in rope thicknesses),
-// and dashes along it. A dark cord with a pale cut down its lit side, like the linocuts.
+// and dashes along it. A rust cord with a dark outline and weave, like the drawings.
 const STRANDS: { c: string; w: number; y?: number; dash?: [number, number] }[] = [
-  { c: '#16271e', w: 1.15 },
-  { c: '#eee5d4', w: 0.24, y: -0.12, dash: [1.5, 0.9] },
+  { c: '#b5654a', w: 1, y: 0.28 },
+  { c: '#16271e', w: 1.2 },
+  { c: '#b5654a', w: 0.78 },
+  { c: '#16271e', w: 0.78, dash: [0.16, 1.1] },
 ];
 const SWING = 5.4, SWING_DAMP = 1.5, DIP = 15, DIP_DAMP = 5;
 
